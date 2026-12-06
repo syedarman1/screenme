@@ -35,16 +35,17 @@ before(async () => {
     const url = String(input instanceof Request ? input.url : input);
     if (url.startsWith("https://api.openai.com/")) {
       providerCalls++;
+      assert.match(url, /\/responses$/);
       const body = JSON.parse(String(init?.body));
-      assert.equal(body.response_format.type, "json_schema");
-      assert.equal(body.response_format.json_schema.strict, true);
-      assert.equal(body.messages[1].role, "user");
+      assert.equal(body.text.format.type, "json_schema");
+      assert.equal(body.text.format.strict, true);
+      assert.equal(body.store, false);
+      assert.equal(body.reasoning.effort, "low");
+      assert.equal(body.input[1].role, "user");
       assert.ok(
-        body.messages[0].content.includes(
-          new Date().toISOString().slice(0, 10),
-        ),
+        body.input[0].content.includes(new Date().toISOString().slice(0, 10)),
       );
-      const documents = JSON.parse(body.messages[1].content);
+      const documents = JSON.parse(body.input[1].content);
       assert.equal(
         documents.resumePassages
           .map((p: { text: string }) => p.text)
@@ -63,7 +64,7 @@ before(async () => {
           { status: 429 },
         );
       const data =
-        body.response_format.json_schema.name === "resume_review_v2"
+        body.text.format.name === "resume_review_v2"
           ? scanFixture()
           : matchFixture();
       const reference = (
@@ -98,22 +99,46 @@ before(async () => {
           "The Skills and Education headings are missing.";
       if (mode === "invented" && "strengths" in data)
         data.strengths[0].evidence = "Fabricated experience at Mars Inc";
-      return Response.json({
-        id: "synthetic",
-        object: "chat.completion",
-        created: 0,
-        model: body.model,
-        choices: [
-          {
-            index: 0,
-            finish_reason: mode === "truncated" ? "length" : "stop",
-            message: {
+      if (mode === "truncated")
+        return Response.json({
+          id: "resp_synthetic",
+          object: "response",
+          status: "incomplete",
+          incomplete_details: { reason: "max_output_tokens" },
+          model: body.model,
+          output: [],
+        });
+      if (mode === "refused")
+        return Response.json({
+          id: "resp_synthetic",
+          object: "response",
+          status: "completed",
+          model: body.model,
+          output: [
+            {
+              type: "message",
               role: "assistant",
-              content: mode === "refused" ? null : JSON.stringify(data),
-              refusal: mode === "refused" ? "Cannot review this input" : null,
+              content: [
+                { type: "refusal", refusal: "Cannot review this input" },
+              ],
             },
+          ],
+        });
+      return Response.json({
+        id: "resp_synthetic",
+        object: "response",
+        status: "completed",
+        model: body.model,
+        output: [
+          {
+            type: "message",
+            role: "assistant",
+            content: [
+              { type: "output_text", text: JSON.stringify(data) },
+            ],
           },
         ],
+        usage: { input_tokens: 20, output_tokens: 30 },
       });
     }
     assert.ok(url.startsWith("https://analysis.supabase.invalid/"));
