@@ -51,6 +51,9 @@ test("audio sends a real multipart upload through the SDK and returns coaching",
         request.headers["content-type"]!,
         /multipart\/form-data; boundary=/,
       );
+      assert.match(body, /name="file"/);
+      assert.match(body, /name="model"/);
+      assert.match(body, /whisper-1/);
       assert.match(body, /filename="answer.webm"/);
       assert.match(body, /synthetic/);
       response.end(JSON.stringify({ text: "I built the support dashboard." }));

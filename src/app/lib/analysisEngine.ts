@@ -2,7 +2,8 @@ import { recordCompletion } from "./aiMetrics";
 import OpenAI from "openai";
 import { ZodError } from "zod";
 import { LengthFinishReasonError } from "openai/error";
-import { zodResponseFormat } from "openai/helpers/zod";
+import { zodTextFormat } from "openai/helpers/zod";
+import { completionUsage, takeParsed } from "./structuredOutput";
 import { NextResponse } from "next/server";
 import {
   sourcePassages,
@@ -71,12 +72,13 @@ export async function analyzeDocument(
     ...(input.job ? { jobPassages } : {}),
     ...(input.targetRole ? { targetRole: input.targetRole } : {}),
   };
-  const common = {
+  const request = {
     model,
+    store: false as const,
     ...(/^gpt-[56]/.test(model)
-      ? { reasoning_effort: "low" as const, max_completion_tokens: 6000 }
-      : { temperature: 0.1, max_tokens: 6000 }),
-    messages: [
+      ? { reasoning: { effort: "low" as const }, max_output_tokens: 6000 }
+      : { temperature: 0.1, max_output_tokens: 6000 }),
+    input: [
       {
         role: "system" as const,
         content: `${kind === "scan" ? SCAN_PROMPT : MATCH_PROMPT}\nThe current date is ${new Date().toISOString().slice(0, 10)} (UTC). Use this date for experience chronology; do not use your training cutoff as today.`,
@@ -89,14 +91,12 @@ export async function analyzeDocument(
     analyzedAt: new Date().toISOString(),
   };
   if (kind === "scan") {
-    const completion = await client.beta.chat.completions.parse({
-      ...common,
-      response_format: zodResponseFormat(schemas.scan, "resume_review_v2"),
+    const completion = await client.responses.parse({
+      ...request,
+      text: { format: zodTextFormat(schemas.scan, "resume_review_v2") },
     });
-    recordCompletion(completion);
-    const parsed = completion.choices[0]?.message.parsed;
-    if (!parsed)
-      throw new AnalysisValidationError("No usable analysis returned.");
+    recordCompletion(completionUsage(completion));
+    const parsed = takeParsed(completion, "No usable analysis returned.");
     return {
       ...validateScan(
         resolveScanEvidence(parsed, resumePassages),
@@ -105,14 +105,12 @@ export async function analyzeDocument(
       ...metadata,
     };
   }
-  const completion = await client.beta.chat.completions.parse({
-    ...common,
-    response_format: zodResponseFormat(schemas.match!, "job_comparison_v2"),
+  const completion = await client.responses.parse({
+    ...request,
+    text: { format: zodTextFormat(schemas.match!, "job_comparison_v2") },
   });
-  recordCompletion(completion);
-  const parsed = completion.choices[0]?.message.parsed;
-  if (!parsed)
-    throw new AnalysisValidationError("No usable analysis returned.");
+  recordCompletion(completionUsage(completion));
+  const parsed = takeParsed(completion, "No usable analysis returned.");
   const analysis = validateMatch(
     resolveMatchEvidence(parsed, resumePassages, jobPassages),
     input.resume,

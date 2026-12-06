@@ -46,7 +46,8 @@ export async function interviewAudio(req: Request, provider?: OpenAI) {
     const job = form.get("jobContext");
     if (job !== null && (typeof job !== "string" || job.length > 25000))
       return response({ error: "Job context is too long." }, 400);
-    // Keep the SDK transport: native fetch cannot send its Node multipart stream.
+    // Keep the SDK's builtin fetch. It streams this web File as multipart;
+    // swapping in a fetch that cannot is what drops the recording.
     const client =
       provider ??
       new OpenAI({

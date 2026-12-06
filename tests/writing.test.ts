@@ -22,35 +22,44 @@ beforeEach(() => {
   usable = true;
   questions = [];
   process.env.OPENAI_API_KEY = "synthetic";
-  globalThis.fetch = async (_input, init) => {
+  globalThis.fetch = async (input, init) => {
     calls++;
+    const url = String(input instanceof Request ? input.url : input);
+    assert.match(url, /\/responses$/);
     const body = JSON.parse(String(init?.body));
-    assert.equal(body.response_format.json_schema.strict, true);
+    assert.equal(body.text.format.type, "json_schema");
+    assert.equal(body.text.format.strict, true);
+    assert.equal(body.store, false);
     assert.equal(body.model, "gpt-5.6-terra");
-    assert.equal(body.reasoning_effort, "low");
+    assert.equal(body.reasoning.effort, "low");
+    assert.equal(body.max_output_tokens, 6500);
+    const name = body.text.format.name;
+    assert.equal(
+      name,
+      calls === 1 ? "career_writing_v2" : "career_claim_check",
+    );
     const result =
-      body.response_format.json_schema.name === "career_claim_check"
+      name === "career_claim_check"
         ? {
             supported: verified,
             reason: verified ? "Supported" : "Invented qualification",
           }
         : { usable, content: output, questions };
     return Response.json({
-      id: "test",
-      object: "chat.completion",
-      created: 0,
+      id: "resp_test",
+      object: "response",
+      status: "completed",
       model: body.model,
-      choices: [
+      output: [
         {
-          index: 0,
-          finish_reason: "stop",
-          message: {
-            role: "assistant",
-            content: JSON.stringify(result),
-            refusal: null,
-          },
+          type: "message",
+          role: "assistant",
+          content: [
+            { type: "output_text", text: JSON.stringify(result) },
+          ],
         },
       ],
+      usage: { input_tokens: 12, output_tokens: 8 },
     });
   };
 });
