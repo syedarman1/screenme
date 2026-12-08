@@ -23,7 +23,7 @@
     "file-saver": "^2.0.5",
     "framer-motion": "^12.9.2",
     "ipaddr.js": "2.5.0",
-    "next": "15.5.29",
+    "next": "16.5.0",
     "openai": "^7.71.0",
     "pdfjs-dist": "6.5.438",
     "react": "19.3.1",
