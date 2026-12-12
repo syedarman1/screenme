@@ -1,4 +1,3 @@
-// src/app/lib/authFetch.ts
 import { supabase } from "./supabaseClient";
 
 /**

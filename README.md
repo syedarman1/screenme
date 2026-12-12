@@ -58,11 +58,14 @@ Database setup is explicit: new empty databases use the schema checkpoint plus t
 ```sh
 npm run lint
 npm run typecheck
+node scripts/check-doc-links.mjs
+node scripts/check-public-assets.mjs
+node scripts/check-path-comments.mjs
 npm test
 npm run build
 ```
 
-CI also runs real PostgreSQL tests for ownership, concurrency, quotas, report history and billing transactions. Running `npm test` without a disposable database skips that group; the [full verification instructions](docs/development.md#validation) explain how to run everything. Funded AI evaluations and Stripe lifecycle tests are separate from the default test suite.
+CI also lints the workflow and runs real PostgreSQL tests for ownership, concurrency, quotas, report history and billing transactions. Running `npm test` without a disposable database skips that group; the [full verification instructions](docs/development.md#validation) explain how to run everything. Funded AI evaluations and Stripe lifecycle tests are separate from the default test suite.
 
 ## Architecture
 

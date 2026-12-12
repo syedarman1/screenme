@@ -179,7 +179,6 @@ function ApplicationsPageContent() {
   return (
     <div className="page-shell">
       <div className="page-inner">
-        {/* Header */}
         <header className="mb-10">
           <p className="section-label mb-2">Job Tracker</p>
           <div className="flex items-center justify-between flex-wrap gap-4">
@@ -187,7 +186,6 @@ function ApplicationsPageContent() {
               Applications
             </h1>
             <div className="flex items-center gap-3">
-              {/* View toggle */}
               <div className="flex items-center bg-surface border border-border rounded-lg overflow-hidden">
                 <button
                   onClick={() => setViewMode("board")}
@@ -274,7 +272,6 @@ function ApplicationsPageContent() {
           </div>
         </header>
 
-        {/* Stats strip */}
         <div className="flex gap-3 mb-8 overflow-x-auto pb-1">
           {COLUMNS.map((col) => (
             <div
@@ -369,14 +366,12 @@ function ApplicationsPageContent() {
             </button>
           </div>
         ) : viewMode === "board" ? (
-          /* ── Kanban Board ── */
           <div className="relative">
             <div className="flex gap-4 overflow-x-auto pb-4 -mx-2 px-2">
               {COLUMNS.map((col) => {
                 const colApps = apps.filter((a) => a.status === col.key);
                 return (
                   <div key={col.key} className="min-w-[260px] flex-1">
-                    {/* Column header */}
                     <div
                       className={`flex items-center gap-2 px-3 py-2 rounded-lg ${col.bg} mb-3`}
                     >
@@ -390,7 +385,6 @@ function ApplicationsPageContent() {
                         {colApps.length}
                       </span>
                     </div>
-                    {/* Cards */}
                     <div className="flex flex-col gap-2">
                       {colApps.map((app) => (
                         <AppCard
@@ -422,7 +416,6 @@ function ApplicationsPageContent() {
             />
           </div>
         ) : (
-          /* ── List View ── */
           <div className="bg-surface rounded-lg border border-border overflow-hidden">
             <div className="grid grid-cols-[1fr_1fr_120px_100px_80px] gap-4 px-5 py-3 border-b border-border text-xs font-medium text-fg-subtle uppercase tracking-wider">
               <span>Company</span>
@@ -524,7 +517,6 @@ function ApplicationsPageContent() {
         />
       )}
 
-      {/* ── Add/Edit Modal ── */}
       {showAdd && (
         <AppModal
           app={editApp}
@@ -639,7 +631,6 @@ function AppCard({
         </div>
       </div>
 
-      {/* Meta */}
       <div className="flex items-center gap-3 mt-3">
         {app.applied_date && (
           <span className="text-[10px] text-fg-subtle">
@@ -786,7 +777,6 @@ function AppModal({
         )}
 
         <div className="flex flex-col gap-4">
-          {/* Company */}
           <label className="flex flex-col gap-1.5">
             <span className="text-xs font-medium text-fg-muted">Company *</span>
             <input
@@ -797,7 +787,6 @@ function AppModal({
             />
           </label>
 
-          {/* Role */}
           <label className="flex flex-col gap-1.5">
             <span className="text-xs font-medium text-fg-muted">Role *</span>
             <input
@@ -808,7 +797,6 @@ function AppModal({
             />
           </label>
 
-          {/* Status + Date row */}
           <div className="grid grid-cols-2 gap-4">
             <label className="flex flex-col gap-1.5">
               <span className="text-xs font-medium text-fg-muted">Status</span>
@@ -837,7 +825,6 @@ function AppModal({
             </label>
           </div>
 
-          {/* URL */}
           <label className="flex flex-col gap-1.5">
             <span className="text-xs font-medium text-fg-muted">Job URL</span>
             <input
@@ -848,7 +835,6 @@ function AppModal({
             />
           </label>
 
-          {/* Notes */}
           <label className="flex flex-col gap-1.5">
             <span className="text-xs font-medium text-fg-muted">Notes</span>
             <textarea
@@ -860,7 +846,6 @@ function AppModal({
             />
           </label>
 
-          {/* Job Description (collapsible) */}
           <details className="group">
             <summary className="text-xs font-medium text-fg cursor-pointer hover:underline">
               {jobDesc
@@ -877,7 +862,6 @@ function AppModal({
           </details>
         </div>
 
-        {/* Actions */}
         <div className="flex items-center justify-end gap-3 mt-7 pt-5 border-t border-border">
           <button
             type="button"

@@ -1,4 +1,3 @@
-// src/app/hooks/useModalA11y.ts
 import { useEffect, useRef } from "react";
 
 const FOCUSABLE =

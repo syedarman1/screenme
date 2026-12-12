@@ -3,26 +3,45 @@ on:
   push:
     branches: [master]
   pull_request:
+
 permissions:
   contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   checks:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
+      - name: Check documentation links
+        run: node scripts/check-doc-links.mjs
+      - name: Check public assets are referenced
+        run: node scripts/check-public-assets.mjs
+      - name: Check for path-header comments
+        run: node scripts/check-path-comments.mjs
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
+      # postgres:17-alpine manifest list, PostgreSQL 17.12, verified 2026-12-12.
       - name: Start disposable database
         run: |
-          docker run -d --name codex-screenme-ci -e POSTGRES_HOST_AUTH_METHOD=trust postgres:17-alpine
-          for attempt in $(seq 1 30); do
-            if docker exec codex-screenme-ci pg_isready -U postgres; then exit 0; fi
+          docker run -d --name codex-screenme-ci -e POSTGRES_HOST_AUTH_METHOD=trust postgres:17-alpine@sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67
+          attempt=1
+          while [ "${attempt}" -le 30 ]; do
+            if docker exec codex-screenme-ci pg_isready -U postgres; then
+              exit 0
+            fi
+            attempt=$((attempt + 1))
             sleep 1
           done
           exit 1
@@ -31,3 +50,36 @@ jobs:
           SCREENME_TEST_DB: codex-screenme-ci
       - run: npm run build
       - run: npm audit --audit-level=low
+
+  workflow-lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Lint workflows with actionlint and zizmor
+        run: |
+          set -euo pipefail
+          if ! command -v shellcheck >/dev/null 2>&1; then
+            echo "shellcheck is required so actionlint checks run scripts" >&2
+            exit 1
+          fi
+          tmp="$(mktemp -d)"
+          actionlint_archive="actionlint_1.7.12_linux_amd64.tar.gz"
+          curl --fail --silent --show-error --location \
+            --output "${tmp}/${actionlint_archive}" \
+            "https://github.com/rhysd/actionlint/releases/download/v1.7.12/${actionlint_archive}"
+          echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  ${tmp}/${actionlint_archive}" | sha256sum --check
+          tar --extract --gzip --file "${tmp}/${actionlint_archive}" --directory "${tmp}" actionlint
+          zizmor_archive="zizmor-x86_64-unknown-linux-gnu.tar.gz"
+          curl --fail --silent --show-error --location \
+            --output "${tmp}/${zizmor_archive}" \
+            "https://github.com/zizmorcore/zizmor/releases/download/v1.33.1/${zizmor_archive}"
+          echo "3e6a301c7a820a2501915f5a9de8c0486da82bdec7965f068477538a98743d43  ${tmp}/${zizmor_archive}" | sha256sum --check
+          tar --extract --gzip --file "${tmp}/${zizmor_archive}" --directory "${tmp}" zizmor
+          "${tmp}/actionlint" -color
+          # Offline and workflows-only: results do not depend on the network.
+          # Default collection also audits Dependabot cooldown, which is a
+          # separate policy from workflow regressions.
+          "${tmp}/zizmor" --offline --no-progress --color=never --collect workflows -- .

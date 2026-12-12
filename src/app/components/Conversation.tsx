@@ -1,4 +1,3 @@
-// src/app/components/Conversation.tsx
 "use client";
 
 import { useState, useRef } from "react";
