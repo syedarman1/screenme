@@ -21,7 +21,7 @@
     "autoprefixer": "^10.7.1",
     "docx": "^9.16.2",
     "file-saver": "^2.0.5",
-    "framer-motion": "^12.9.2",
+    "framer-motion": "^15.0.1",
     "ipaddr.js": "2.5.0",
     "next": "15.5.29",
     "openai": "^7.71.0",
