@@ -26,6 +26,7 @@ jobs:
             sleep 1
           done
           exit 1
+      # Fails when CI is set and any test is skipped. See scripts/run-tests.mjs.
       - run: npm test
         env:
           SCREENME_TEST_DB: codex-screenme-ci
