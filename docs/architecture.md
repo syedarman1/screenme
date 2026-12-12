@@ -14,15 +14,15 @@
 
 | Area | Entry points |
 | --- | --- |
-| Analysis orchestration | [analysisEngine.ts](src/app/lib/analysisEngine.ts), [analysisEvidence.ts](src/app/lib/analysisEvidence.ts), [analysisV2.ts](src/app/lib/analysisV2.ts) |
-| Request lifecycle | [aiRequest.ts](src/app/lib/aiRequest.ts), [auth.ts](src/app/lib/auth.ts), [rate-limit.ts](src/app/lib/rate-limit.ts) |
-| Billing | [billing.ts](src/app/lib/billing.ts), [webhook route](src/app/api/stripe/webhook/route.ts) |
-| Persistence and invariants | [Schema baseline](supabase/schema-baseline.sql), [migrations](supabase/migrations) |
-| Verification | [Tests](tests), [CI workflow](.github/workflows/ci.yml), [analysis evaluation](scripts/evaluate-analysis-v2.ts) |
+| Analysis orchestration | [analysisEngine.ts](../src/app/lib/analysisEngine.ts), [analysisEvidence.ts](../src/app/lib/analysisEvidence.ts), [analysisV2.ts](../src/app/lib/analysisV2.ts) |
+| Request lifecycle | [aiRequest.ts](../src/app/lib/aiRequest.ts), [auth.ts](../src/app/lib/auth.ts), [rate-limit.ts](../src/app/lib/rate-limit.ts) |
+| Billing | [billing.ts](../src/app/lib/billing.ts), [webhook route](../src/app/api/stripe/webhook/route.ts) |
+| Persistence and invariants | [Schema baseline](../supabase/schema-baseline.sql), [migrations](../supabase/migrations) |
+| Verification | [Tests](../tests), [CI workflow](../.github/workflows/ci.yml), [analysis evaluation](../scripts/evaluate-analysis-v2.ts) |
 
 ## Design tradeoffs
 
 Source-reference validation guarantees that displayed evidence comes from the input; it does not prove that every model interpretation is correct. Job coverage is a document-comparison metric, not a hiring probability or ATS certification. PDF extraction preserves text boundaries but does not perform OCR or reconstruct visual layout.
 
-Automated provider fixtures test application behavior. The opt-in live evaluation suite separately checks output quality on synthetic cases; it uses a funded API project and is not part of ordinary offline tests. See [analysis tools v2](docs/tools-v2.md).
+Automated provider fixtures test application behavior. The opt-in live evaluation suite separately checks output quality on synthetic cases; it uses a funded API project and is not part of ordinary offline tests. See [analysis tools v2](tools-v2.md).
 
