@@ -21,7 +21,7 @@
     "autoprefixer": "^10.7.1",
     "docx": "^9.16.2",
     "file-saver": "^2.0.5",
-    "framer-motion": "^15.0.1",
+    "framer-motion": "^15.0.2",
     "ipaddr.js": "2.5.0",
     "next": "15.5.29",
     "openai": "^7.71.0",
@@ -29,7 +29,7 @@
     "react": "19.3.1",
     "react-circular-progressbar": "^2.2.0",
     "react-dom": "19.3.1",
-    "stripe": "23.2.0",
+    "stripe": "23.3.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
