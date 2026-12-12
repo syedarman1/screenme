@@ -1,31 +1,18 @@
 // src/app/api/resumes/route.ts
 import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
 import { getAuthenticatedUser } from "../../lib/auth";
+import { supabaseAdmin as db } from "../../lib/supabaseAdmin";
 import { z } from "zod";
 import { boundedRequest } from "../../lib/aiRequest";
 import { savedLimitResponse } from "../../lib/savedLimits";
 
-function serverSupabase() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) return null;
-  return createClient(url, key, { auth: { persistSession: false } });
-}
-
-async function getUserId(req: NextRequest): Promise<string | null> {
-  const user = await getAuthenticatedUser(req);
-  return user?.id ?? null;
-}
-
 /* ── GET — list resume versions ───────────────────────── */
 export async function GET(req: NextRequest) {
-  const userId = await getUserId(req);
-  if (!userId)
+  const user = await getAuthenticatedUser(req);
+  if (!user)
     return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
 
-  const sb = serverSupabase();
-  if (!sb)
+  if (!db)
     return NextResponse.json(
       { error: "Database unavailable." },
       { status: 503 },
@@ -35,11 +22,11 @@ export async function GET(req: NextRequest) {
   if (id !== null) {
     if (!z.string().uuid().safeParse(id).success)
       return NextResponse.json({ error: "Invalid resume." }, { status: 400 });
-    const { data, error } = await sb
+    const { data, error } = await db
       .from("resume_versions")
       .select("*")
       .eq("id", id)
-      .eq("user_id", userId)
+      .eq("user_id", user.id)
       .maybeSingle();
     if (error)
       return NextResponse.json(
@@ -53,14 +40,14 @@ export async function GET(req: NextRequest) {
       { headers: { "Cache-Control": "no-store" } },
     );
   }
-  const { data, error } = await sb
+  const { data, error } = await db
     .from("resume_versions")
     .select("id, user_id, name, score, created_at, updated_at")
-    .eq("user_id", userId)
+    .eq("user_id", user.id)
     .order("updated_at", { ascending: false });
 
   if (error) {
-    console.error("GET resumes error:", error);
+    console.error("Could not load resumes.");
     return NextResponse.json(
       { error: "Failed to load resumes." },
       { status: 500 },
@@ -75,12 +62,11 @@ export async function GET(req: NextRequest) {
 
 /* ── POST — save a new resume version ──────────────────── */
 export async function POST(req: NextRequest) {
-  const userId = await getUserId(req);
-  if (!userId)
+  const user = await getAuthenticatedUser(req);
+  if (!user)
     return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
 
-  const sb = serverSupabase();
-  if (!sb)
+  if (!db)
     return NextResponse.json(
       { error: "Database unavailable." },
       { status: 503 },
@@ -115,10 +101,10 @@ export async function POST(req: NextRequest) {
       { status: 400 },
     );
 
-  const { data, error } = await sb
+  const { data, error } = await db
     .from("resume_versions")
     .insert({
-      user_id: userId,
+      user_id: user.id,
       name:
         typeof name === "string" && name.trim()
           ? name.trim().slice(0, 100)
@@ -135,7 +121,7 @@ export async function POST(req: NextRequest) {
   if (error) {
     const limitResponse = savedLimitResponse(error);
     if (limitResponse) return limitResponse;
-    console.error("POST resumes error:", error);
+    console.error("Could not save resume.");
     return NextResponse.json(
       { error: "Failed to save resume." },
       { status: 500 },
@@ -147,12 +133,11 @@ export async function POST(req: NextRequest) {
 
 /* ── PATCH — update resume version ──────────────────────── */
 export async function PATCH(req: NextRequest) {
-  const userId = await getUserId(req);
-  if (!userId)
+  const user = await getAuthenticatedUser(req);
+  if (!user)
     return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
 
-  const sb = serverSupabase();
-  if (!sb)
+  if (!db)
     return NextResponse.json(
       { error: "Database unavailable." },
       { status: 503 },
@@ -206,16 +191,16 @@ export async function PATCH(req: NextRequest) {
       { status: 400 },
     );
 
-  const { data, error } = await sb
+  const { data, error } = await db
     .from("resume_versions")
     .update(allowed)
     .eq("id", id)
-    .eq("user_id", userId)
+    .eq("user_id", user.id)
     .select()
     .maybeSingle();
 
   if (error) {
-    console.error("PATCH resumes error:", error);
+    console.error("Could not update resume.");
     return NextResponse.json(
       { error: "Failed to update resume." },
       { status: 500 },
@@ -232,12 +217,11 @@ export async function PATCH(req: NextRequest) {
 
 /* ── DELETE — remove resume version ─────────────────────── */
 export async function DELETE(req: NextRequest) {
-  const userId = await getUserId(req);
-  if (!userId)
+  const user = await getAuthenticatedUser(req);
+  if (!user)
     return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
 
-  const sb = serverSupabase();
-  if (!sb)
+  if (!db)
     return NextResponse.json(
       { error: "Database unavailable." },
       { status: 503 },
@@ -250,14 +234,14 @@ export async function DELETE(req: NextRequest) {
       { status: 400 },
     );
 
-  const { error } = await sb
+  const { error } = await db
     .from("resume_versions")
     .delete()
     .eq("id", id)
-    .eq("user_id", userId);
+    .eq("user_id", user.id);
 
   if (error) {
-    console.error("DELETE resumes error:", error);
+    console.error("Could not delete resume.");
     return NextResponse.json(
       { error: "Failed to delete resume." },
       { status: 500 },
@@ -265,10 +249,4 @@ export async function DELETE(req: NextRequest) {
   }
 
   return NextResponse.json({ success: true });
-}
-
-/* ── GET single resume content (via query param) ────────── */
-export async function OPTIONS() {
-  // Reuse OPTIONS for CORS if needed
-  return new NextResponse(null, { status: 204 });
 }

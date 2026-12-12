@@ -134,6 +134,26 @@ test("contact rejects malformed and oversized submissions", async () => {
   );
 });
 
+test("contact does not return a wildcard CORS origin", async () => {
+  const message = {
+    name: "Test User",
+    email: "test@example.invalid",
+    subject: "Support",
+    message: "Synthetic test message",
+  };
+  const response = await contact.POST(request("/api/contact", message));
+  assert.equal(response.headers.get("access-control-allow-origin"), null);
+  const preflight = (
+    contact as { OPTIONS?: () => Promise<Response> | Response }
+  ).OPTIONS;
+  if (preflight) {
+    assert.notEqual(
+      (await preflight()).headers.get("access-control-allow-origin"),
+      "*",
+    );
+  }
+});
+
 test("AI request failures refund the reservation; successful requests settle it", async () => {
   const failure = await usage.withUsage(
     request("/api/test", {}),
