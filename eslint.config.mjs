@@ -11,6 +11,29 @@ const compat = new FlatCompat({
 
 const eslintConfig = [
   ...compat.extends("next/core-web-vitals", "next/typescript"),
+  {
+    files: ["src/**/*.{js,jsx,ts,tsx,mjs,cjs}"],
+    ignores: [
+      "src/app/lib/supabaseAdmin.ts",
+      "src/app/lib/supabaseClient.ts",
+      "src/app/lib/auth.ts",
+    ],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "@supabase/supabase-js",
+              importNames: ["createClient"],
+              message:
+                "Create Supabase clients only in src/app/lib/supabaseAdmin.ts, src/app/lib/supabaseClient.ts, or src/app/lib/auth.ts.",
+            },
+          ],
+        },
+      ],
+    },
+  },
 ];
 
 export default eslintConfig;
