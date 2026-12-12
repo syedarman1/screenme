@@ -10,7 +10,7 @@ Follow [the setup guide](docs/development.md), use the pinned Node version and i
 
 Explain the customer problem, the resulting behavior and the checks you ran. Include before/after screenshots for visible changes using synthetic data. Add meaningful regression coverage for ownership, persistence, billing and quota changes. Avoid unrelated formatting or dependency updates.
 
-Before requesting review, run lint, typecheck, all tests against disposable PostgreSQL, and a production build. Disclose skipped checks. Schema changes need an additive migration, ownership/grant review, and an explicit release/rollback plan.
+Before requesting review, run lint, typecheck, all tests against disposable PostgreSQL, and a production build. CI fails if any automated test is skipped. Disclose skipped checks from a local run that did not use Docker. Schema changes need an additive migration, ownership/grant review, and an explicit release/rollback plan.
 
 AI output must preserve source facts. Never improve a resume by fabricating credentials, numbers or experience. Frontend plan gates complement server enforcement; they cannot replace it.
 

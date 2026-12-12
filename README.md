@@ -62,7 +62,7 @@ npm test
 npm run build
 ```
 
-CI also runs real PostgreSQL tests for ownership, concurrency, quotas, report history and billing transactions. Running `npm test` without a disposable database skips that group; the [full verification instructions](docs/development.md#validation) explain how to run everything. Funded AI evaluations and Stripe lifecycle tests are separate from the default test suite.
+CI also runs real PostgreSQL tests for ownership, concurrency, quotas, report history and billing transactions. Running `npm test` without a disposable database skips that group and still exits successfully; CI fails if any test is skipped. The [full verification instructions](docs/development.md#validation) explain how to run everything. Funded AI evaluations and Stripe lifecycle tests are separate from the default test suite.
 
 ## Architecture
 
