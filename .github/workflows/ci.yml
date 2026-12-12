@@ -18,6 +18,7 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
+      - run: npm run knip
       - name: Start disposable database
         run: |
           docker run -d --name codex-screenme-ci -e POSTGRES_HOST_AUTH_METHOD=trust postgres:17-alpine
