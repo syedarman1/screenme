@@ -1,4 +1,3 @@
-// src/app/components/ConfirmDialog.tsx
 "use client";
 
 import React from "react";

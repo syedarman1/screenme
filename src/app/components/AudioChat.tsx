@@ -1,4 +1,3 @@
-// src/app/components/AudioChat.tsx
 "use client";
 
 import { toError } from "../lib/value";
@@ -271,7 +270,6 @@ export default function AudioChat({ jobContext }: AudioChatProps) {
   /* ── Render ───────────────────────────────────────────── */
   return (
     <div className="bg-surface border border-border rounded-lg overflow-hidden shadow-sm">
-      {/* Transcript */}
       <div ref={scrollRef} className="h-64 overflow-y-auto p-5 space-y-3 bg-bg">
         {msgs.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center gap-2 text-center">
@@ -326,7 +324,6 @@ export default function AudioChat({ jobContext }: AudioChatProps) {
           ))
         )}
 
-        {/* Processing indicator */}
         {isProcessing && (
           <div className="flex gap-3 justify-start">
             <div className="w-7 h-7 rounded-full bg-accent/10 border border-border/20 flex items-center justify-center shrink-0">
@@ -347,7 +344,6 @@ export default function AudioChat({ jobContext }: AudioChatProps) {
         )}
       </div>
 
-      {/* Controls */}
       <div className="px-5 py-4 border-t border-border bg-surface">
         {!isActive ? (
           <div className="flex items-center gap-3">
@@ -387,7 +383,6 @@ export default function AudioChat({ jobContext }: AudioChatProps) {
           </div>
         ) : (
           <div className="flex items-center gap-3 flex-wrap">
-            {/* Mic button */}
             {!isRecording ? (
               <button
                 onClick={startRecording}
@@ -419,7 +414,6 @@ export default function AudioChat({ jobContext }: AudioChatProps) {
               </button>
             )}
 
-            {/* Stop speech */}
             {isSpeaking && (
               <button
                 onClick={stopSpeech}
@@ -439,7 +433,6 @@ export default function AudioChat({ jobContext }: AudioChatProps) {
               </button>
             )}
 
-            {/* End interview */}
             <button
               onClick={handleStop}
               className="ml-auto flex items-center gap-2 px-4 py-2.5 bg-bg text-fg-muted border border-border-2 rounded-lg text-sm font-medium hover:bg-surface-2 transition-colors"
@@ -447,7 +440,6 @@ export default function AudioChat({ jobContext }: AudioChatProps) {
               End Interview
             </button>
 
-            {/* Recording status */}
             {isRecording && (
               <span className="text-xs text-red flex items-center gap-1.5 font-medium">
                 <span className="w-1.5 h-1.5 rounded-full bg-red animate-pulse" />

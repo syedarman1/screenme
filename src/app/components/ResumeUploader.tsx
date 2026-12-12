@@ -1,4 +1,3 @@
-// src/app/components/ResumeUploader.tsx
 "use client";
 
 import { toError } from "../lib/value";
@@ -123,7 +122,6 @@ export default function ResumeUploader({
 
   return (
     <div className="space-y-4">
-      {/* Mode toggle */}
       {!simple && (
         <div className="flex gap-1 p-1 bg-bg rounded-lg w-fit">
           {(["upload", "paste"] as const).map((m) => (
@@ -148,7 +146,6 @@ export default function ResumeUploader({
         </div>
       )}
 
-      {/* Upload mode */}
       {(mode === "upload" || simple) && (
         <>
           {!file ? (
@@ -282,7 +279,6 @@ export default function ResumeUploader({
         </>
       )}
 
-      {/* Paste mode */}
       {mode === "paste" && !simple && (
         <div className="relative">
           <textarea
@@ -310,7 +306,6 @@ export default function ResumeUploader({
         </div>
       )}
 
-      {/* Error */}
       {error && (
         <div className="alert-error" role="alert">
           <svg
@@ -330,7 +325,6 @@ export default function ResumeUploader({
         </div>
       )}
 
-      {/* Extraction warning */}
       {charCount === 0 && file && !loading && !error && (
         <div
           className="flex items-start gap-3 p-4 bg-amber-50 border border-amber-200 rounded-lg text-amber-700 text-sm"

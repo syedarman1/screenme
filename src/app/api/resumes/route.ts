@@ -1,4 +1,3 @@
-// src/app/api/resumes/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { getAuthenticatedUser } from "../../lib/auth";

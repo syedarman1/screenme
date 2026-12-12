@@ -2,7 +2,6 @@ import { recordCompletion } from "../../lib/aiMetrics";
 
 import { allowedJobUrl, fetchJobPage } from "../../lib/jobUrl";
 import { withUsage } from "../../lib/aiRequest";
-// src/app/api/parseJobUrl/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import OpenAI from "openai";
 

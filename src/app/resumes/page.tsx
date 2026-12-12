@@ -169,7 +169,6 @@ function ResumesContent() {
   return (
     <div className="page-shell">
       <div className="page-inner-md">
-        {/* Header */}
         <header className="mb-10">
           <p className="section-label mb-2">Resume Manager</p>
           <div className="flex items-center justify-between flex-wrap gap-4">
@@ -220,7 +219,6 @@ function ResumesContent() {
           </div>
         </header>
 
-        {/* Stats */}
         {resumes.length > 0 && (
           <div className="flex gap-3 mb-8 overflow-x-auto pb-1">
             <div
@@ -325,7 +323,6 @@ function ResumesContent() {
               >
                 <div className="flex items-center justify-between gap-4">
                   <div className="flex items-center gap-4 flex-1 min-w-0">
-                    {/* Score ring */}
                     <div className="relative w-12 h-12 shrink-0">
                       <svg className="w-12 h-12 -rotate-90" viewBox="0 0 48 48">
                         <circle
@@ -357,7 +354,6 @@ function ResumesContent() {
                       </span>
                     </div>
 
-                    {/* Info */}
                     <div className="flex-1 min-w-0">
                       {renameId === resume.id ? (
                         <div className="flex items-center gap-2">
@@ -408,7 +404,6 @@ function ResumesContent() {
                     </div>
                   </div>
 
-                  {/* Actions */}
                   <div className="flex items-center gap-1 opacity-70 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
                     <button
                       onClick={() => {
@@ -483,7 +478,6 @@ function ResumesContent() {
         )}
       </div>
 
-      {/* ── Save Modal ── */}
       {confirmDelete && (
         <ConfirmDialog
           title="Delete resume?"
@@ -615,7 +609,6 @@ function SaveResumeModal({
         )}
 
         <div className="flex flex-col gap-4">
-          {/* Name */}
           <label className="flex flex-col gap-1.5">
             <span className="text-xs font-medium text-fg-muted">
               Resume Name
@@ -628,7 +621,6 @@ function SaveResumeModal({
             />
           </label>
 
-          {/* Mode toggle */}
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -646,7 +638,6 @@ function SaveResumeModal({
             </button>
           </div>
 
-          {/* Content */}
           {mode === "paste" ? (
             <textarea
               value={content}
@@ -678,7 +669,6 @@ function SaveResumeModal({
           )}
         </div>
 
-        {/* Actions */}
         <div className="flex items-center justify-end gap-3 mt-7 pt-5 border-t border-border">
           <button
             type="button"
