@@ -1,0 +1,19 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
+  // Manual evaluation CLIs, run with tsx. They are not imported by the app.
+  "entry": [
+    "scripts/evaluate-analysis-v2.ts",
+    "scripts/evaluate-writing-v2.ts"
+  ],
+  // Dead files and unused dependencies. Unused exports are left out of this
+  // check so live modules are not edited just to satisfy the reporter.
+  "include": ["files", "dependencies", "unlisted", "unresolved", "binaries"],
+  "ignoreDependencies": [
+    // eslint.config.mjs loads this through FlatCompat.extends("next/core-web-vitals", "next/typescript").
+    // Knip does not map that short name back to the package.
+    "eslint-config-next"
+    // postcss is not ignored. Knip treats it as an optional dependency of
+    // @tailwindcss/postcss, and the package.json overrides pin is not an
+    // install entry. Ignoring it would hide a real unused dependency.
+  ]
+}
