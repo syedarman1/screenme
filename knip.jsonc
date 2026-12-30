@@ -3,7 +3,13 @@
   // Manual evaluation CLIs, run with tsx. They are not imported by the app.
   "entry": [
     "scripts/evaluate-analysis-v2.ts",
-    "scripts/evaluate-writing-v2.ts"
+    "scripts/evaluate-writing-v2.ts",
+    // npm test runs these through scripts/run-tests.mjs, which lists the
+    // directory instead of naming the glob in package.json.
+    "tests/*.test.ts",
+    "scripts/test-local-auth.ts",
+    "scripts/test-local-billing.ts",
+    "scripts/test-public-billing.ts"
   ],
   // Dead files and unused dependencies. Unused exports are left out of this
   // check so live modules are not edited just to satisfy the reporter.

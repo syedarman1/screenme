@@ -10,7 +10,25 @@ const compat = new FlatCompat({
 });
 
 const eslintConfig = [
+  {
+    ignores: [
+      ".next/**",
+      "out/**",
+      "build/**",
+      "coverage/**",
+      ".vercel/**",
+      "next-env.d.ts",
+      "public/pdf.worker.min.mjs",
+    ],
+  },
   ...compat.extends("next/core-web-vitals", "next/typescript"),
+  {
+    files: ["tailwind.config.js"],
+    rules: {
+      // This config is loaded as CommonJS. require() is the import it actually uses.
+      "@typescript-eslint/no-require-imports": "off",
+    },
+  },
 ];
 
 export default eslintConfig;

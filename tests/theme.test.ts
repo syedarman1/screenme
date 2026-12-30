@@ -5,6 +5,12 @@ import { renderToString } from "react-dom/server";
 import ThemeProvider from "../src/app/components/ThemeProvider";
 
 test("page content renders before browser hydration or storage access", () => {
-  const html = renderToString(React.createElement(ThemeProvider, { children: React.createElement("main", null, "Readable content before hydration") }));
+  const html = renderToString(
+    React.createElement(
+      ThemeProvider,
+      null,
+      React.createElement("main", null, "Readable content before hydration"),
+    ),
+  );
   assert.match(html, /<main>Readable content before hydration<\/main>/);
 });
