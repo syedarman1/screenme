@@ -199,7 +199,6 @@ export default function AuthPage() {
   return (
     <div className="min-h-[100dvh] bg-bg flex flex-col items-center justify-center p-4">
       <div className="w-full max-w-sm">
-        {/* Wordmark */}
         <div className="text-center mb-8">
           <Link href="/" className="inline-flex justify-center">
             <Logo className="text-base" />
@@ -215,7 +214,6 @@ export default function AuthPage() {
         </div>
 
         <div className="card p-6 flex flex-col gap-4">
-          {/* Google */}
           <button
             onClick={handleGoogle}
             disabled={loading}
@@ -260,7 +258,6 @@ export default function AuthPage() {
             </p>
           )}
 
-          {/* Alerts */}
           {error && (
             <div
               role="alert"
@@ -278,7 +275,6 @@ export default function AuthPage() {
             </div>
           )}
 
-          {/* Form */}
           <form
             onSubmit={(event) => {
               if (showCreate) {
@@ -430,7 +426,6 @@ export default function AuthPage() {
             </button>
           )}
 
-          {/* Forgot */}
           <div className="text-right -mt-1">
             <button
               type="button"

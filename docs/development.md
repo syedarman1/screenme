@@ -27,6 +27,9 @@ September 2026 repair migrations add atomic billing fulfillment, monthly usage r
 ```sh
 npm run lint
 npm run typecheck
+node scripts/check-doc-links.mjs
+node scripts/check-public-assets.mjs
+node scripts/check-path-comments.mjs
 npm test
 npm run build
 npm audit --audit-level=low
@@ -41,7 +44,7 @@ SCREENME_TEST_DB=codex-screenme-test npm test
 docker rm -f codex-screenme-test
 ```
 
-Wait until `pg_isready` succeeds before running tests. **These tests erase the `public` and `auth` schemas in the named test container.** They accept only container names beginning with `codex-screenme-`; never point them at production. No host database port is exposed. Without `SCREENME_TEST_DB`, the database tests are explicitly skipped. CI runs them against an isolated database and also builds with no production credentials.
+Wait until `pg_isready` succeeds before running tests. **These tests erase the `public` and `auth` schemas in the named test container.** They accept only container names beginning with `codex-screenme-`; never point them at production. No host database port is exposed. Without `SCREENME_TEST_DB`, the database tests are explicitly skipped. CI runs them against an isolated database, pins that `postgres:17-alpine` image by the manifest-list digest in `.github/workflows/ci.yml`, and also builds with no production credentials. CI lints the workflow with pinned actionlint and offline zizmor.
 
 Tests cover signed webhook retry behavior, payment transaction rollback and duplicate delivery, out-of-order subscriptions, concurrent quota enforcement, refunds and monthly rollover, cross-account storage isolation, durable contact submissions, PDF extraction, and private-network URL rejection. They use synthetic data and mock external AI/payment calls; they do not charge cards or spend AI credits.
 
